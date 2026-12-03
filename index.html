@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عالم المرح - ToyWorld | متجر ألعاب الأطفال المصور</title>
+    <!-- استيراد خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- استيراد مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استيراد أيقونات Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            yellow: '#FFD166',
+                            pink: '#FF6B6B',
+                            blue: '#4ECDC4',
+                            sky: '#38BDF8',
+                            mint: '#06D6A0',
+                            purple: '#9B5DE5',
+                            cream: '#FFFDF7'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'bounce-slow': 'bounce 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-12px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FFFDF7;
+            scroll-behavior: smooth;
+        }
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFDF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4ECDC4;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FF6B6B;
+        }
+        .toy-card-shadow {
+            box-shadow: 0 10px 25px -5px rgba(78, 205, 196, 0.15), 0 8px 10px -6px rgba(255, 107, 107, 0.1);
+        }
+        .toy-card-shadow:hover {
+            box-shadow: 0 20px 30px -10px rgba(78, 205, 196, 0.3), 0 10px 15px -5px rgba(255, 209, 102, 0.25);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- شريط علوي ترويجي -->
+    <div class="bg-gradient-to-l from-brand-pink via-brand-purple to-brand-sky text-white text-xs sm:text-sm py-2 px-4 text-center font-bold">
+        🎉 شحن مجاني للطلبات فوق 800 ج.م + تغليف هدايا مجاني لكل لعبة! 🎁
+    </div>
+
+    <!-- الهيدر (Header) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-brand-yellow/40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                
+                <!-- الشعار (Logo) -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-yellow to-brand-pink flex items-center justify-center text-white shadow-md transform group-hover:rotate-12 transition-transform">
+                        <i class="ph-fill ph-rocket-launch text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl sm:text-2xl font-black bg-gradient-to-l from-brand-pink to-brand-purple bg-clip-text text-transparent block leading-none">
+                            عالم المرح
+                        </span>
+                        <span class="text-xs font-bold text-brand-blue tracking-wider">ToyWorld</span>
+                    </div>
+                </a>
+
+                <!-- شريط البحث (Desktop & Tablet) -->
+                <div class="hidden md:flex flex-1 max-w-md mx-4">
+                    <div class="relative w-full">
+                        <input type="text" id="searchInput" oninput="filterProducts()" placeholder="ابحث عن لعبة، مكعبات، دمية، سيارة..." 
+                            class="w-full bg-slate-100/80 border-2 border-transparent focus:border-brand-blue focus:bg-white rounded-full py-2.5 pr-11 pl-4 text-sm font-semibold outline-none transition-all">
+                        <i class="ph-bold ph-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                    </div>
+                </div>
+
+                <!-- روابط التنقل وأيقونة السلة -->
+                <div class="flex items-center gap-2 sm:gap-5">
+                    <nav class="hidden lg:flex items-center gap-6 font-bold text-slate-600">
+                        <a href="#hero" class="hover:text-brand-pink transition-colors">الرئيسية</a>
+                        <a href="#catalog" class="hover:text-brand-pink transition-colors">الألعاب</a>
+                        <a href="#features" class="hover:text-brand-pink transition-colors">مميزاتنا</a>
+                    </nav>
+
+                    <!-- زر السلة -->
+                    <button onclick="toggleCart()" class="relative p-3 rounded-2xl bg-brand-yellow/25 hover:bg-brand-yellow/40 text-slate-800 transition-all active:scale-95 flex items-center gap-2 font-bold">
+                        <i class="ph-fill ph-shopping-cart text-2xl text-brand-pink"></i>
+                        <span class="hidden sm:inline text-sm">السلة</span>
+                        <span id="cartBadge" class="absolute -top-1.5 -left-1.5 bg-brand-pink text-white text-xs font-black w-6 h-6 rounded-full flex items-center justify-center shadow-md border-2 border-white">
+                            0
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط البحث للموبايل -->
+            <div class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <input type="text" id="mobileSearchInput" oninput="syncSearch(this.value)" placeholder="ابحث عن لعبة طفلك المفضلة..." 
+                        class="w-full bg-slate-100 border-2 border-transparent focus:border-brand-blue focus:bg-white rounded-full py-2 pr-10 pl-4 text-sm font-semibold outline-none">
+                    <i class="ph-bold ph-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- قسم البانر الرئيسي (Hero Section) -->
+    <section id="hero" class="relative overflow-hidden bg-gradient-to-bl from-brand-yellow/30 via-brand-sky/15 to-brand-pink/15 pt-8 pb-16 sm:pt-12 sm:pb-24">
+        <!-- أشكال زخرفية خلفية -->
+        <div class="absolute top-10 left-10 w-24 h-24 bg-brand-yellow/40 rounded-full blur-xl"></div>
+        <div class="absolute bottom-10 right-10 w-32 h-32 bg-brand-blue/30 rounded-full blur-xl"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                
+                <!-- النص الترحيبي -->
+                <div class="text-center lg:text-right space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-brand-yellow">
+                        <span class="text-lg">🧸</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-brand-purple">ألعاب آمنة تنمي ذكاء وإبداع طفلك</span>
+                    </div>
+                    
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-800 leading-tight">
+                        افتح أبواب الخيال في 
+                        <span class="text-brand-pink underline decoration-brand-yellow decoration-wavy decoration-4 underline-offset-8">عالم المرح</span>!
+                    </h1>
+                    
+                    <p class="text-base sm:text-lg text-slate-600 font-medium max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        اكتشف تشكيلة واسعة ومصورة من أجمل ألعاب الأطفال التعليمية، المكعبات، الدمى، والسيارات المصممة بعناية لكل مرحلة عمرية.
+                    </p>
+                    
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="#catalog" class="px-8 py-4 rounded-2xl bg-gradient-to-l from-brand-pink to-orange-400 text-white font-extrabold text-lg shadow-lg shadow-brand-pink/30 hover:shadow-xl hover:-translate-y-1 transition-all flex items-center gap-2">
+                            <span>تسوق الآن</span>
+                            <i class="ph-bold ph-arrow-down-left text-xl"></i>
+                        </a>
+                        <button onclick="filterByAge('3-5'); document.getElementById('catalog').scrollIntoView();" class="px-6 py-4 rounded-2xl bg-white text-slate-700 font-bold text-base border-2 border-brand-blue/40 hover:border-brand-blue hover:bg-brand-blue/10 transition-all">
+                            ألعاب تعليمية 🌟
+                        </button>
+                    </div>
+                </div>
+
+                <!-- صورة البانر المصورة الجذابة -->
+                <div class="relative mx-auto w-full max-w-lg">
+                    <div class="relative rounded-[2.5rem] overflow-hidden border-8 border-white shadow-2xl bg-brand-sky/20 aspect-[4/3] animate-float">
+                        <img src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=900&q=80" 
+                             onerror="this.onerror=null; this.src='https://placehold.co/800x600/FFD166/334155?text=عالم+المرح+للألعاب';"
+                             alt="ألعاب أطفال ملونة ومبهجة" 
+                             class="w-full h-full object-cover">
+                        <!-- شارة عائمة على الصورة -->
+                        <div class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm px-4 py-2.5 rounded-2xl shadow-lg flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-brand-mint/20 text-brand-mint flex items-center justify-center text-xl">
+                                <i class="ph-fill ph-shield-check"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 font-bold">جودة مضمونة</p>
+                                <p class="text-sm font-black text-slate-800">خامات غير سامة 100%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم الكتالوج والفلترة الذكية -->
+    <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        
+        <div class="text-center mb-10">
+            <h2 class="text-2xl sm:text-4xl font-black text-slate-800 mb-3">اختر اللعبة المثالية لطفلك 🎨</h2>
+            <p class="text-slate-500 font-semibold">استخدم الفلاتر الذكية حسب العمر أو نوع اللعبة للوصول السريع</p>
+        </div>
+
+        <!-- لوحة الفلترة الذكية -->
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border-2 border-slate-100 mb-10 space-y-6">
+            
+            <!-- 1. الفلترة حسب الفئة العمرية -->
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="ph-fill ph-baby text-brand-pink text-xl"></i>
+                    <h3 class="font-extrabold text-slate-700 text-sm sm:text-base">تصفية حسب الفئة العمرية:</h3>
+                </div>
+                <div id="ageFilters" class="flex flex-wrap gap-2.5">
+                    <button onclick="setAgeFilter('all')" data-age="all" class="age-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-brand-pink text-white shadow-sm">
+                        الكل 🎈
+                    </button>
+                    <button onclick="setAgeFilter('0-2')" data-age="0-2" class="age-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-yellow/30">
+                        0 - 2 سنوات 🍼
+                    </button>
+                    <button onclick="setAgeFilter('3-5')" data-age="3-5" class="age-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-yellow/30">
+                        3 - 5 سنوات 🧸
+                    </button>
+                    <button onclick="setAgeFilter('6-8')" data-age="6-8" class="age-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-yellow/30">
+                        6 - 8 سنوات 🚀
+                    </button>
+                    <button onclick="setAgeFilter('9+')" data-age="9+" class="age-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-yellow/30">
+                        9+ سنوات 🧩
+                    </button>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 2. الفلترة حسب نوع اللعبة -->
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="ph-fill ph-shapes text-brand-blue text-xl"></i>
+                    <h3 class="font-extrabold text-slate-700 text-sm sm:text-base">تصفية حسب نوع اللعبة:</h3>
+                </div>
+                <div id="categoryFilters" class="flex flex-wrap gap-2.5">
+                    <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-brand-blue text-white shadow-sm">
+                        جميع الأنواع ✨
+                    </button>
+                    <button onclick="setCategoryFilter('montessori')" data-cat="montessori" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20">
+                        ألعاب تعليمية ومونتيسوري 🧠
+                    </button>
+                    <button onclick="setCategoryFilter('vehicles')" data-cat="vehicles" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20">
+                        سيارات ومركبات 🚗
+                    </button>
+                    <button onclick="setCategoryFilter('dolls')" data-cat="dolls" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20">
+                        دمى وعرائس 🧸
+                    </button>
+                    <button onclick="setCategoryFilter('blocks')" data-cat="blocks" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20">
+                        ألعاب تركيب ومكعبات 🧱
+                    </button>
+                    <button onclick="setCategoryFilter('outdoor')" data-cat="outdoor" class="cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20">
+                        ألعاب خارجية ⚽
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- عداد النتائج وزر إعادة الضبط -->
+        <div class="flex items-center justify-between mb-6 px-1">
+            <p class="text-sm font-bold text-slate-500">
+                يتم عرض <span id="resultsCount" class="text-brand-pink font-black text-base">0</span> لعبة رائعة
+            </p>
+            <button id="resetFiltersBtn" onclick="resetAllFilters()" class="hidden text-sm font-bold text-brand-purple hover:underline flex items-center gap-1">
+                <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                إعادة ضبط الفلاتر
+            </button>
+        </div>
+
+        <!-- شبكة عرض المنتجات المصورة (Product Grid) -->
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
+            <!-- يتم توليد البطاقات ديناميكياً عبر JavaScript -->
+        </div>
+
+        <!-- رسالة في حال عدم وجود نتائج -->
+        <div id="emptyState" class="hidden text-center py-16 bg-white rounded-3xl border-2 border-dashed border-slate-200">
+            <div class="text-6xl mb-4">🔍🧸</div>
+            <h3 class="text-xl font-black text-slate-700 mb-2">عذراً، لم نجد ألعاباً تطابق بحثك!</h3>
+            <p class="text-slate-500 mb-6">جرب تغيير الفئة العمرية أو مسح كلمة البحث.</p>
+            <button onclick="resetAllFilters()" class="px-6 py-3 rounded-xl bg-brand-blue text-white font-bold shadow-md hover:opacity-90">
+                عرض جميع الألعاب
+            </button>
+        </div>
+
+    </main>
+
+    <!-- قسم مميزات المتجر -->
+    <section id="features" class="bg-gradient-to-b from-white to-brand-yellow/20 py-16 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-800">لماذا يختار الآباء عالم المرح؟ 💖</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- ميزة 1 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-2 border-brand-mint/30 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand-mint/15 text-brand-mint flex items-center justify-center text-3xl">
+                        <i class="ph-fill ph-shield-check"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-800 mb-2">ألعاب آمنة 100%</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed font-medium">
+                        جميع ألعابنا مصنوعة من خامات صديقة للبيئة وخالية تماماً من المواد الضارة، ومطابقة لمعايير سلامة الأطفال العالمية.
+                    </p>
+                </div>
+
+                <!-- ميزة 2 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-2 border-brand-sky/30 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand-sky/15 text-brand-sky flex items-center justify-center text-3xl">
+                        <i class="ph-fill ph-truck"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-800 mb-2">شحن سريع لباب البيت</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed font-medium">
+                        توصيل سريع وآمن لجميع محافظات مصر خلال 24 إلى 48 ساعة حتى لا ينتظر طفلك طويلاً!
+                    </p>
+                </div>
+
+                <!-- ميزة 3 -->
+                <div class="bg-white p-8 rounded-3xl shadow-sm border-2 border-brand-pink/30 text-center hover:-translate-y-1 transition-transform">
+                    <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand-pink/15 text-brand-pink flex items-center justify-center text-3xl">
+                        <i class="ph-fill ph-gift"></i>
+                    </div>
+                    <h3 class="text-xl font-black text-slate-800 mb-2">تغليف هدايا مجاني</h3>
+                    <p class="text-slate-500 text-sm leading-relaxed font-medium">
+                        نغلف كل لعبة بأوراق هدايا ملونة ومبهجة مع بطاقة إهداء مجانية لتكون جاهزة لإسعاد طفلك فوراً.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الفوتر (Footer) -->
+    <footer class="bg-slate-900 text-slate-300 pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-slate-800">
+                <!-- عن المتجر -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-yellow to-brand-pink flex items-center justify-center text-white">
+                            <i class="ph-fill ph-rocket-launch text-xl"></i>
+                        </div>
+                        <span class="text-2xl font-black text-white">عالم المرح</span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        وجهتك الأولى لأجمل ألعاب الأطفال التعليمية والترفيهية في مصر. نؤمن بأن اللعب هو أجمل وسيلة للتعلم والنمو.
+                    </p>
+                </div>
+
+                <!-- روابط سريعة -->
+                <div>
+                    <h4 class="text-white font-extrabold text-lg mb-4">أقسام المتجر</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><a href="#catalog" onclick="setCategoryFilter('montessori')" class="hover:text-brand-yellow transition-colors">ألعاب تعليمية ومونتيسوري</a></li>
+                        <li><a href="#catalog" onclick="setCategoryFilter('blocks')" class="hover:text-brand-yellow transition-colors">مكعبات وتركيب</a></li>
+                        <li><a href="#catalog" onclick="setCategoryFilter('vehicles')" class="hover:text-brand-yellow transition-colors">سيارات ومركبات</a></li>
+                        <li><a href="#catalog" onclick="setCategoryFilter('dolls')" class="hover:text-brand-yellow transition-colors">دمى وعرائس</a></li>
+                    </ul>
+                </div>
+
+                <!-- تواصل معنا -->
+                <div>
+                    <h4 class="text-white font-extrabold text-lg mb-4">تواصل معنا</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-map-pin text-brand-pink"></i> القاهرة، جمهورية مصر العربية</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-phone text-brand-blue"></i> 19000 - خدمة العملاء</li>
+                        <li class="flex items-center gap-2"><i class="ph-fill ph-envelope text-brand-yellow"></i> hello@toyworld-eg.com</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 text-center text-xs text-slate-500 font-semibold">
+                © 2026 عالم المرح (ToyWorld) - جميع الحقوق محفوظة. صُنع بحب لإسعاد الأطفال 🎈
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة تفاصيل المنتج (Product Modal) -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-[2rem] max-w-2xl w-full overflow-hidden shadow-2xl border-4 border-brand-yellow/50 transform transition-all relative animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- زر الإغلاق -->
+            <button onclick="closeProductModal()" class="absolute top-4 left-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-brand-pink hover:text-white text-slate-700 flex items-center justify-center shadow-md transition-colors">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+
+            <div id="modalContent" class="grid grid-cols-1 md:grid-cols-2">
+                <!-- يتم تعبئة المحتوى ديناميكياً -->
+            </div>
+        </div>
+    </div>
+
+    <!-- سلة المشتريات الجانبية (Slide-over Cart) -->
+    <div id="cartDrawer" class="fixed inset-0 z-50 hidden">
+        <!-- الخلفية المعتمة -->
+        <div onclick="toggleCart()" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+        
+        <!-- لوحة السلة -->
+        <div class="absolute inset-y-0 left-0 max-w-md w-full bg-white shadow-2xl flex flex-col justify-between">
+            
+            <!-- رأس السلة -->
+            <div class="p-5 bg-gradient-to-l from-brand-yellow/30 to-brand-pink/20 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="ph-fill ph-shopping-bag text-2xl text-brand-pink"></i>
+                    <h3 class="text-xl font-black text-slate-800">سلة ألعابك</h3>
+                </div>
+                <button onclick="toggleCart()" class="w-9 h-9 rounded-xl bg-white text-slate-600 hover:bg-brand-pink hover:text-white flex items-center justify-center shadow-xs transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <!-- قائمة المنتجات في السلة -->
+            <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- يتم تعبئة العناصر ديناميكياً -->
+            </div>
+
+            <!-- ذيل السلة والإجمالي -->
+            <div id="cartFooter" class="p-5 bg-slate-50 border-t border-slate-200 space-y-4">
+                <div class="flex items-center justify-between text-sm font-bold text-slate-500">
+                    <span>تغليف الهدايا:</span>
+                    <span class="text-brand-mint font-extrabold">مجاني 🎁</span>
+                </div>
+                <div class="flex items-center justify-between text-lg font-black text-slate-800">
+                    <span>الإجمالي الكلي:</span>
+                    <span id="cartTotal" class="text-brand-pink text-2xl">0 ج.م</span>
+                </div>
+                <button onclick="checkoutOrder()" class="w-full py-4 rounded-2xl bg-gradient-to-l from-brand-mint to-teal-500 text-white font-black text-lg shadow-lg shadow-brand-mint/30 hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                    <span>إتمام الطلب الآن</span>
+                    <i class="ph-bold ph-check-circle text-xl"></i>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- رسالة تأكيد الطلب اللطيفة (Checkout Success Modal) -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-[2rem] max-w-md w-full p-8 text-center shadow-2xl border-4 border-brand-mint">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-brand-mint/20 text-brand-mint flex items-center justify-center text-5xl animate-bounce">
+                🎉
+            </div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">تم استلام طلبك بنجاح!</h3>
+            <p class="text-slate-600 font-medium text-sm leading-relaxed mb-6">
+                شكراً لتسوقك من <span class="font-bold text-brand-pink">عالم المرح</span>! فريقنا يجهز الآن ألعاب طفلك مع تغليف الهدايا المجاني، وستصلك خلال 48 ساعة.
+            </p>
+            <button onclick="closeSuccessModal()" class="w-full py-3.5 rounded-2xl bg-brand-pink text-white font-extrabold shadow-md hover:opacity-90 transition-opacity">
+                رائع، متابعة التصفح 🎈
+            </button>
+        </div>
+    </div>
+
+    <!-- إشعار عائم سريع (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border-2 border-brand-yellow">
+            <span class="text-xl">🧸</span>
+            <span id="toastMessage" class="text-sm font-bold">تمت إضافة اللعبة إلى السلة!</span>
+        </div>
+    </div>
+
+    <script>
+        // قاعدة بيانات الألعاب المصورة
+        const products = [
+            {
+                id: 1,
+                name: "مكعبات البناء الخشبية الملونة (100 قطعة)",
+                category: "blocks",
+                categoryName: "ألعاب تركيب ومكعبات",
+                age: "3-5",
+                ageLabel: "3 - 5 سنوات",
+                price: 450,
+                rating: 4.9,
+                reviews: 128,
+                image: "https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=600&q=80",
+                description: "مجموعة مكعبات خشبية طبيعية بألوان زاهية غير سامة تساعد طفلك على تطوير المهارات الحركية الدقيقة والتفكير الهندسي والإبداع.",
+                features: ["خشب زان طبيعي 100%", "ألوان مائية آمنة تماماً", "حقيبة قماشية للتخزين"]
+            },
+            {
+                id: 2,
+                name: "دبدوب العناق القطني الناعم",
+                category: "dolls",
+                categoryName: "دمى وعرائس",
+                age: "0-2",
+                ageLabel: "0 - 2 سنوات",
+                price: 320,
+                rating: 4.8,
+                reviews: 95,
+                image: "https://images.unsplash.com/photo-1559454403-b8fb88521f11?auto=format&fit=crop&w=600&q=80",
+                description: "رفيق مثالي لنوم ولعب طفلك الصغير، مصنوع من أجود أنواع القطن الفائق النعومة والمضاد للحساسية.",
+                features: ["قماش قطني فائق النعومة", "قابل للغسل في الغسالة", "خالي من القطع الصغيرة"]
+            },
+            {
+                id: 3,
+                name: "سيارة السباق التوربينية الحمراء",
+                category: "vehicles",
+                categoryName: "سيارات ومركبات",
+                age: "3-5",
+                ageLabel: "3 - 5 سنوات",
+                price: 280,
+                rating: 4.7,
+                reviews: 84,
+                image: "https://images.unsplash.com/photo-1594787318286-3d835c1d207f?auto=format&fit=crop&w=600&q=80",
+                description: "سيارة سباق انسيابية بهيكل متين مقاوم للصدمات وعجلات مطاطية سريعة تمنح طفلك ساعات من المغامرة.",
+                features: ["هيكل مقاوم للصدمات", "عجلات مطاطية ناعمة", "تصميم رياضي جذاب"]
+            },
+            {
+                id: 4,
+                name: "لوحة مونتيسوري للأشكال والأرقام",
+                category: "montessori",
+                categoryName: "ألعاب تعليمية ومونتيسوري",
+                age: "3-5",
+                ageLabel: "3 - 5 سنوات",
+                price: 390,
+                rating: 5.0,
+                reviews: 210,
+                image: "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=600&q=80",
+                description: "لعبة تعليمية متكاملة لتعليم الأرقام والأشكال الهندسية والألوان بطريقة تفاعلية ممتعة تحفز الذكاء المبكر.",
+                features: ["تنمية التركيز والذاكرة", "تعليم العد والألوان", "حواف ناعمة ومصقولة"]
+            },
+            {
+                id: 5,
+                name: "قطار المغامرات الخشبي المترابط",
+                category: "vehicles",
+                categoryName: "سيارات ومركبات",
+                age: "0-2",
+                ageLabel: "0 - 2 سنوات",
+                price: 410,
+                rating: 4.8,
+                reviews: 67,
+                image: "https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=600&q=80",
+                description: "قطار خشبي مبهج بعربات قابلة للفك والتركيب، يساعد الأطفال الصغار على تنسيق حركة اليد والعين.",
+                features: ["عربات مغناطيسية آمنة", "ألوان مبهجة تجذب الطفل", "سهل السحب والحركة"]
+            },
+            {
+                id: 6,
+                name: "مجموعة الروبوت الذكي والتركيب الهندسي",
+                category: "blocks",
+                categoryName: "ألعاب تركيب ومكعبات",
+                age: "9+",
+                ageLabel: "9+ سنوات",
+                price: 890,
+                rating: 4.9,
+                reviews: 142,
+                image: "https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=600&q=80",
+                description: "تحدي بناء وابتكار رائع للأطفال الأكبر سناً لتعلم أساسيات الميكانيكا والهندسة وبناء روبوت متحرك.",
+                features: ["أكثر من 350 قطعة", "كتيب تعليمات مصور", "ينمي التفكير المنطقي"]
+            },
+            {
+                id: 7,
+                name: "طقم أدوات الرسم والتلوين الإبداعي",
+                category: "montessori",
+                categoryName: "ألعاب تعليمية ومونتيسوري",
+                age: "6-8",
+                ageLabel: "6 - 8 سنوات",
+                price: 360,
+                rating: 4.6,
+                reviews: 73,
+                image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80",
+                description: "حقيبة فنية متكاملة تحتوي على ألوان خشبية ومائية وباستيل لإطلاق العنان لموهبة الرسم لدى طفلك.",
+                features: ["ألوان قابلة للغسل من الملابس", "حقيبة منظمة وسهلة الحمل", "72 قطعة فنية متنوعة"]
+            },
+            {
+                id: 8,
+                name: "سكوتر الأطفال الثلاثي المضيء",
+                category: "outdoor",
+                categoryName: "ألعاب خارجية",
+                age: "6-8",
+                ageLabel: "6 - 8 سنوات",
+                price: 1150,
+                rating: 4.9,
+                reviews: 156,
+                image: "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80",
+                description: "سكوتر متوازن بثلاث عجلات مضيئة أثناء الحركة ومقود قابل لتعديل الارتفاع ليناسب نمو طفلك في الهواء الطلق.",
+                features: ["عجلات LED مضيئة بدون بطارية", "مقود قابل للتعديل 3 مستويات", "فرامل خلفية آمنة"]
+            }
+        ];
+
+        // حالة التطبيق
+        let currentAgeFilter = 'all';
+        let currentCategoryFilter = 'all';
+        let currentSearchQuery = '';
+        let cart = [];
+
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+        });
+
+        // مزامنة البحث بين الموبايل والديسكتوب
+        function syncSearch(val) {
+            document.getElementById('searchInput').value = val;
+            filterProducts();
+        }
+
+        // تعيين فلتر العمر
+        function setAgeFilter(age) {
+            currentAgeFilter = age;
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                if (btn.dataset.age === age) {
+                    btn.className = 'age-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-brand-pink text-white shadow-sm';
+                } else {
+                    btn.className = 'age-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-yellow/30';
+                }
+            });
+            renderProducts();
+        }
+
+        // دالة مساعدة للوصول السريع من البانر
+        function filterByAge(age) {
+            setAgeFilter(age);
+        }
+
+        // تعيين فلتر النوع
+        function setCategoryFilter(cat) {
+            currentCategoryFilter = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-xl text-sm font-bold transition-all bg-brand-blue text-white shadow-sm';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-bold transition-all bg-slate-100 text-slate-600 hover:bg-brand-blue/20';
+                }
+            });
+            renderProducts();
+        }
+
+        // فلترة البحث
+        function filterProducts() {
+            currentSearchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            renderProducts();
+        }
+
+        // إعادة ضبط جميع الفلاتر
+        function resetAllFilters() {
+            currentAgeFilter = 'all';
+            currentCategoryFilter = 'all';
+            currentSearchQuery = '';
+            document.getElementById('searchInput').value = '';
+            const mobileInput = document.getElementById('mobileSearchInput');
+            if (mobileInput) mobileInput.value = '';
+            setAgeFilter('all');
+            setCategoryFilter('all');
+        }
+
+        // عرض المنتجات في الشبكة
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+            const resultsCount = document.getElementById('resultsCount');
+            const resetBtn = document.getElementById('resetFiltersBtn');
+
+            // إظهار أو إخفاء زر إعادة الضبط
+            if (currentAgeFilter !== 'all' || currentCategoryFilter !== 'all' || currentSearchQuery !== '') {
+                resetBtn.classList.remove('hidden');
+            } else {
+                resetBtn.classList.add('hidden');
+            }
+
+            // تصفية المصفوفة
+            const filtered = products.filter(product => {
+                const matchAge = currentAgeFilter === 'all' || product.age === currentAgeFilter;
+                const matchCat = currentCategoryFilter === 'all' || product.category === currentCategoryFilter;
+                const matchSearch = product.name.toLowerCase().includes(currentSearchQuery) || 
+                                    product.categoryName.toLowerCase().includes(currentSearchQuery) ||
+                                    product.description.toLowerCase().includes(currentSearchQuery);
+                return matchAge && matchCat && matchSearch;
+            });
+
+            resultsCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(product => `
+                <div class="bg-white rounded-3xl overflow-hidden border-2 border-slate-100 toy-card-shadow transition-all duration-300 flex flex-col justify-between group">
+                    <div>
+                        <!-- صورة اللعبة -->
+                        <div class="relative aspect-[4/3] overflow-hidden bg-slate-100 cursor-pointer" onclick="openProductModal(${product.id})">
+                            <img src="${product.image}" 
+                                 onerror="this.onerror=null; this.src='https://placehold.co/600x450/4ECDC4/FFFFFF?text=${encodeURIComponent(product.name)}';"
+                                 alt="${product.name}" 
+                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            
+                            <!-- شارة الفئة العمرية -->
+                            <span class="absolute top-3 right-3 bg-white/95 backdrop-blur-xs text-slate-800 text-xs font-extrabold px-3 py-1.5 rounded-full shadow-sm border border-brand-yellow">
+                                👶 ${product.ageLabel}
+                            </span>
+
+                            <!-- زر عرض سريع عند التحويم -->
+                            <div class="absolute inset-0 bg-slate-900/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-slate-800 px-4 py-2 rounded-full text-xs font-black shadow-lg flex items-center gap-1.5">
+                                    <i class="ph-bold ph-eye text-brand-pink"></i>
+                                    عرض التفاصيل
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- تفاصيل البطاقة -->
+                        <div class="p-5">
+                            <span class="text-xs font-bold text-brand-blue block mb-1">${product.categoryName}</span>
+                            <h3 onclick="openProductModal(${product.id})" class="text-lg font-extrabold text-slate-800 mb-2 line-clamp-1 cursor-pointer hover:text-brand-pink transition-colors">
+                                ${product.name}
+                            </h3>
+                            
+                            <!-- التقييم بالنجوم -->
+                            <div class="flex items-center gap-1.5 mb-3">
+                                <div class="flex text-amber-400 text-sm">
+                                    ${renderStars(product.rating)}
+                                </div>
+                                <span class="text-xs font-bold text-slate-400">(${product.reviews})</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- السعر وأزرار التفاعل -->
+                    <div class="px-5 pb-5 pt-2 border-t border-slate-50 flex items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs text-slate-400 block font-bold">السعر</span>
+                            <span class="text-xl font-black text-brand-pink">${product.price} <small class="text-xs font-bold">ج.م</small></span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="openProductModal(${product.id})" title="تفاصيل اللعبة" class="p-3 rounded-2xl bg-slate-100 hover:bg-brand-yellow/40 text-slate-700 transition-colors">
+                                <i class="ph-bold ph-info text-lg"></i>
+                            </button>
+                            <button onclick="addToCart(${product.id})" class="px-4 py-3 rounded-2xl bg-gradient-to-l from-brand-blue to-teal-400 hover:opacity-90 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-brand-blue/25 transition-all flex items-center gap-1.5">
+                                <i class="ph-bold ph-shopping-cart-simple text-base"></i>
+                                <span>أضف للسلة</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // توليد نجوم التقييم
+        function renderStars(rating) {
+            let stars = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= Math.round(rating)) {
+                    stars += '<i class="ph-fill ph-star"></i>';
+                } else {
+                    stars += '<i class="ph ph-star text-slate-300"></i>';
+                }
+            }
+            return stars;
+        }
+
+        // فتح نافذة تفاصيل المنتج (Modal)
+        function openProductModal(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            const modal = document.getElementById('productModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="bg-slate-100 relative min-h-[260px] md:min-h-full">
+                    <img src="${product.image}" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/600x600/FFD166/334155?text=${encodeURIComponent(product.name)}';"
+                         alt="${product.name}" 
+                         class="w-full h-full object-cover">
+                    <span class="absolute bottom-3 right-3 bg-brand-yellow text-slate-900 text-xs font-black px-3 py-1.5 rounded-full shadow">
+                        مناسب لعمر: ${product.ageLabel}
+                    </span>
+                </div>
+                <div class="p-6 sm:p-8 flex flex-col justify-between space-y-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-lg bg-brand-blue/15 text-brand-blue text-xs font-extrabold mb-2">
+                            ${product.categoryName}
+                        </span>
+                        <h3 class="text-2xl font-black text-slate-800 mb-2 leading-snug">${product.name}</h3>
+                        
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="flex text-amber-400 text-base">${renderStars(product.rating)}</div>
+                            <span class="text-xs font-bold text-slate-500">${product.rating} (${product.reviews} تقييم)</span>
+                        </div>
+
+                        <p class="text-slate-600 text-sm leading-relaxed mb-5">
+                            ${product.description}
+                        </p>
+
+                        <div class="space-y-2 mb-6">
+                            <p class="text-xs font-extrabold text-slate-700">مميزات اللعبة:</p>
+                            <ul class="space-y-1.5">
+                                ${product.features.map(f => `
+                                    <li class="text-xs font-bold text-slate-600 flex items-center gap-2">
+                                        <i class="ph-fill ph-check-circle text-brand-mint text-base"></i>
+                                        <span>${f}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs text-slate-400 font-bold block">السعر شامل الضريبة</span>
+                            <span class="text-2xl font-black text-brand-pink">${product.price} ج.م</span>
+                        </div>
+                        <button onclick="addToCart(${product.id}); closeProductModal();" class="flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-l from-brand-pink to-orange-400 text-white font-extrabold text-sm shadow-lg shadow-brand-pink/30 hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-shopping-cart text-lg"></i>
+                            <span>أضف إلى السلة</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // إدارة سلة المشتريات
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+
+            updateCartUI();
+            showToast(`تمت إضافة "${product.name}" إلى السلة! 🎈`);
+        }
+
+        function updateQuantity(productId, delta) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+            if (itemIndex === -1) return;
+
+            cart[itemIndex].quantity += delta;
+            if (cart[itemIndex].quantity <= 0) {
+                cart.splice(itemIndex, 1);
+            }
+            updateCartUI();
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const badge = document.getElementById('cartBadge');
+            const container = document.getElementById('cartItemsContainer');
+            const totalEl = document.getElementById('cartTotal');
+            const footer = document.getElementById('cartFooter');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            badge.textContent = totalItems;
+            totalEl.textContent = `${totalPrice} ج.م`;
+
+            if (cart.length === 0) {
+                footer.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center py-12">
+                        <div class="text-6xl mb-4">🛒🧸</div>
+                        <h4 class="text-lg font-black text-slate-700 mb-1">سلة المشتريات فارغة!</h4>
+                        <p class="text-sm text-slate-400 mb-6">أضف بعض الألعاب المبهجة لإسعاد طفلك</p>
+                        <button onclick="toggleCart()" class="px-6 py-2.5 rounded-xl bg-brand-yellow text-slate-800 font-extrabold text-sm shadow-sm">
+                            تصفح الألعاب الآن
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            footer.classList.remove('hidden');
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3.5 bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                    <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0 bg-white">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-extrabold text-slate-800 truncate">${item.name}</h4>
+                        <span class="text-xs font-black text-brand-pink block mt-0.5">${item.price * item.quantity} ج.م</span>
+                        
+                        <!-- أزرار التحكم بالكمية -->
+                        <div class="flex items-center gap-2 mt-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-brand-pink hover:text-white flex items-center justify-center font-bold text-sm transition-colors">-</button>
+                            <span class="text-xs font-black w-5 text-center">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-brand-blue hover:text-white flex items-center justify-center font-bold text-sm transition-colors">+</button>
+                        </div>
+                    </div>
+                    <button onclick="removeFromCart(${item.id})" class="p-2 text-slate-400 hover:text-red-500 transition-colors" title="حذف">
+                        <i class="ph-bold ph-trash text-lg"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCart() {
+            const drawer = document.getElementById('cartDrawer');
+            drawer.classList.toggle('hidden');
+        }
+
+        // إتمام الطلب
+        function checkoutOrder() {
+            if (cart.length === 0) return;
+            cart = [];
+            updateCartUI();
+            toggleCart();
+            const successModal = document.getElementById('successModal');
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.getElementById('successModal');
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+        }
+
+        // إظهار الإشعار السريع
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            toastMsg.textContent = msg;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
